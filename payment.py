@@ -11,10 +11,9 @@ class PaymentProcessor:
         """Process a payment. Returns {"status": "ok"|"error", "reason": str?}."""
         if amount < 0:
             return {"status": "error", "reason": "negative amount"}
-        # BUG: the comparison uses > instead of >=, so payments equal to
-        # max_amount fail incorrectly. This is the kind of bug Sentinel
-        # would diagnose from a 5xx spike + stack trace.
-        if amount > self.max_amount:
+        # Fix: use >= instead of > so payments exactly equal to max_amount
+        # are accepted (they were being rejected incorrectly).
+        if amount >= self.max_amount:
             return {"status": "error", "reason": "exceeds max"}
         self.processed_count += 1
         return {"status": "ok"}
